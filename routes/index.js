@@ -5,7 +5,7 @@ const localStrategy = require("passport-local");
 const userModel = require("./users");
 const postModel = require("./posts");
 const storyModel = require("./story");
-passport.use(new localStrategy(userModel.authenticate()));
+passport.use(new localStrategy(userModel.authenticate()))
 const upload = require("./multer");
 const utils = require("../utils/utils");
 
@@ -203,30 +203,28 @@ router.post(
 
 // POST
 
-router.post("/register", function (req, res) {
-  const user = new userModel({
-    username: req.body.username,
-    email: req.body.email,
-    name: req.body.name,
-  });
+router.post("/register",async function(req,res){
+  const userdata = await userModel({
+    username:req.body.username,
+    name:req.body.name,
+    email:req.body.email,
+  })
+  userModel.register(userdata,req.body.password)
+  .then(function(){
+    passport.authenticate("local")(req,res,
+      function(){
+        res.redirect("/profile")
+      }
+    )
+  })
+})
 
-  userModel.register(user, req.body.password).then(function (registereduser) {
-    passport.authenticate("local")(req, res, function () {
-      res.redirect("/profile");
-    });
-  });
-});
+router.post("/login",passport.authenticate("local",{
+  failureRedirect:"/login",
+  successRedirect:"/feed"
+}))
 
-router.post(
-  "/login",
-  passport.authenticate("local", {
-    successRedirect: "/feed",
-    failureRedirect: "/login",
-  }),
-  function (req, res) {}
-);
-
-router.get("/logout", function (req, res) {
+router.get("/logout", function (req, res,next) {
   req.logout(function (err) {
     if (err) {
       return next(err);

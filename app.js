@@ -16,14 +16,16 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
 app.use(expressSession({
-  resave: false,
-  saveUninitialized: false,
-  secret: "heyheyehhdd"
-}));
-app.use(passport.initialize());
-app.use(passport.session());
-passport.serializeUser(usersRouter.serializeUser());
-passport.deserializeUser(usersRouter.deserializeUser());
+  resave:false,
+  saveUninitialized:false,
+  secret:"heyehyehye"
+}))
+
+app.use(passport.initialize())
+app.use(passport.session())
+passport.serializeUser(usersRouter.serializeUser())
+passport.deserializeUser(usersRouter.deserializeUser())
+
 
 app.use(logger('dev'));
 app.use(express.json());
